@@ -133,6 +133,7 @@
 
 .days {
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 @media (max-width: 720px) {

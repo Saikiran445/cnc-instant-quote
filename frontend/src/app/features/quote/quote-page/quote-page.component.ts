@@ -15,7 +15,8 @@ import {
   catchError,
   debounceTime,
   finalize,
-  startWith,
+  merge,
+  of,
   switchMap,
   takeUntil,
   tap,
@@ -81,6 +82,9 @@ export class QuotePageComponent implements OnInit, OnDestroy {
   readonly quotedQuantity = signal<number>(25);
   readonly selectedLeadTime = signal<string>('standard');
   readonly apiFieldErrors = signal<Record<string, string>>({});
+  readonly hasApiFieldErrors = computed<boolean>(
+    () => Object.keys(this.apiFieldErrors()).length > 0
+  );
   readonly generalError = signal<string | null>(null);
 
   readonly selectedResult = computed<LeadTimeResult | null>(() => {
@@ -172,20 +176,23 @@ export class QuotePageComponent implements OnInit, OnDestroy {
   }
 
   private startLiveQuoting(): void {
-    this.form.valueChanges
+    const initial$ = of(this.form.getRawValue());
+    const edits$ = this.form.valueChanges.pipe(
+      tap(() => {
+        this.latestEditSeq++;
+        this.apiFieldErrors.set({});
+        this.generalError.set(null);
+        if (this.form.invalid) {
+          this.isQuoting.set(false);
+          this.quoteResponse.set(null);
+          this.lastQuotedPayloadKey = null;
+        }
+      }),
+      debounceTime(350)
+    );
+
+    merge(initial$, edits$)
       .pipe(
-        startWith(this.form.getRawValue()),
-        tap(() => {
-          this.latestEditSeq++;
-          this.apiFieldErrors.set({});
-          this.generalError.set(null);
-          if (this.form.invalid) {
-            this.isQuoting.set(false);
-            this.quoteResponse.set(null);
-            this.lastQuotedPayloadKey = null;
-          }
-        }),
-        debounceTime(350),
         switchMap(() => this.executeQuoteIfValid()),
         takeUntil(this.destroy$)
       )

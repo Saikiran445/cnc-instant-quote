@@ -78,6 +78,7 @@ export class QuotePageComponent implements OnInit, OnDestroy {
 
   readonly isQuoting = signal<boolean>(false);
   readonly quoteResponse = signal<QuoteResponse | null>(null);
+  readonly quotedQuantity = signal<number>(25);
   readonly selectedLeadTime = signal<string>('standard');
   readonly apiFieldErrors = signal<Record<string, string>>({});
   readonly generalError = signal<string | null>(null);
@@ -89,11 +90,6 @@ export class QuotePageComponent implements OnInit, OnDestroy {
     }
     const chosen = this.selectedLeadTime();
     return resp.results.find((r) => r.leadTime === chosen) ?? resp.results[0];
-  });
-
-  readonly currentQuantity = computed<number>(() => {
-    const raw = this.form?.get('quantity')?.value;
-    return Number(raw) || 1;
   });
 
   form!: FormGroup;
@@ -142,6 +138,12 @@ export class QuotePageComponent implements OnInit, OnDestroy {
         next: (catalogue: CatalogueResponse) => {
           this.materials.set(catalogue.materials);
           this.maxSizeMm.set(catalogue.maxSizeMm);
+          const validOptions = new Set(catalogue.leadTimes.map((lt) => lt.option));
+          if (!validOptions.has(this.selectedLeadTime())) {
+            this.selectedLeadTime.set(
+              validOptions.has('standard') ? 'standard' : (catalogue.leadTimes[0]?.option ?? 'standard')
+            );
+          }
           this.catalogueLoading.set(false);
           this.startLiveQuoting();
         },
@@ -231,6 +233,7 @@ export class QuotePageComponent implements OnInit, OnDestroy {
           return;
         }
         this.lastQuotedPayloadKey = payloadKey;
+        this.quotedQuantity.set(payload.quantity);
         this.quoteResponse.set(response);
         this.apiFieldErrors.set({});
         this.generalError.set(null);

@@ -56,7 +56,8 @@
           @if (selectedResult(); as active) {
             <app-breakdown-panel
               [selectedResult]="active"
-              [quantity]="currentQuantity()"
+              [quantity]="quotedQuantity()"
+              [isLoading]="isQuoting()"
             />
           }
         } @else if (isQuoting()) {

@@ -12,4 +12,5 @@ import { LeadTimeResult } from '../../../core/models/quote.model';
 export class BreakdownPanelComponent {
   @Input({ required: true }) selectedResult!: LeadTimeResult;
   @Input() quantity = 1;
+  @Input() isLoading = false;
 }

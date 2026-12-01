@@ -1,4 +1,9 @@
-<section class="breakdown-panel" aria-label="Price breakdown" data-testid="breakdown-panel">
+<section
+  class="breakdown-panel"
+  [class.dimmed]="isLoading"
+  aria-label="Price breakdown"
+  data-testid="breakdown-panel"
+>
   <div class="panel-header">
     <h2 class="section-title">
       Price Breakdown — {{ selectedResult.label }}
@@ -38,6 +43,10 @@
       <div class="breakdown-row discount">
         <dt>Quantity discount ({{ selectedResult.breakdown.quantityDiscountPct }}%)</dt>
         <dd>-{{ selectedResult.breakdown.discountAmount | currency:'USD':'symbol':'1.2-2' }}</dd>
+      </div>
+      <div class="breakdown-row">
+        <dt>Discounted parts ({{ quantity }} × {{ selectedResult.breakdown.discountedPerPartCost | currency:'USD':'symbol':'1.2-2' }})</dt>
+        <dd>{{ selectedResult.breakdown.partsCost | currency:'USD':'symbol':'1.2-2' }}</dd>
       </div>
     } @else {
       <div class="breakdown-row muted">

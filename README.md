@@ -23,12 +23,14 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-Run backend unit & integration tests:
+Run backend unit & integration tests (with coverage):
 
 ```bash
 cd backend
-pytest
+pytest --cov=app --cov-report=term-missing
 ```
+
+> Health probe available at `GET /health`; interactive Swagger docs at `http://localhost:8000/docs`. CORS origins default to `http://localhost:4200,http://127.0.0.1:4200` and can be overridden via `ALLOWED_ORIGINS`.
 
 ### 2. Frontend (Angular 17)
 
@@ -40,13 +42,24 @@ npm install
 npm start
 ```
 
-Build and run frontend unit tests:
+Build and run frontend unit tests (with coverage):
 
 ```bash
 cd frontend
 npm run build
-npm run test:ci   # headless single-run (or `npm test` for watch mode)
+npm run test:ci -- --code-coverage   # headless single-run (or `npm test` for watch mode)
 ```
+
+### 3. End-to-End Tests (Playwright — Live Backend + Frontend)
+
+```bash
+cd e2e
+npm install
+npx playwright install chromium   # skip if Chrome is already installed locally
+npm test
+```
+
+`playwright.config.ts` automatically starts both FastAPI (`:8000`) and Angular (`:4200`), runs the browser E2E suite (live quoting, debouncing, out-of-order response protection, API `422` field errors, URL persistence, price-break nudge, and mobile layout), and shuts both servers down cleanly.
 
 > Open `http://localhost:4200` in your browser while the FastAPI server is running on port `8000`.
 
@@ -63,24 +76,28 @@ cnc-quote/
 │   │   ├── schemas.py          # Pydantic v2 request/response models
 │   │   ├── exceptions.py       # Consistent 422 ErrorResponse handler
 │   │   ├── routers/quote.py    # GET /api/catalogue & POST /api/quote
-│   │   └── main.py             # FastAPI app + CORS
+│   │   └── main.py             # FastAPI app, CORS, request timing middleware
 │   ├── tests/
 │   │   ├── test_pricing.py     # Unit tests (worked example, boundaries, validation)
 │   │   └── test_api.py         # Integration tests via TestClient
 │   ├── requirements.txt
 │   └── pyproject.toml
 │
-└── frontend/
-    └── src/app/
-        ├── core/
-        │   ├── models/         # TypeScript interfaces matching API contract
-        │   └── services/       # CatalogueService (cached) & QuoteService
-        └── features/quote/
-            ├── quote-page/     # Live RxJS orchestration, URL state, error mapping
-            ├── quote-form/     # Reactive form + field-level error rendering
-            ├── lead-time-cards/# Side-by-side Economy / Standard / Expedited cards
-            ├── breakdown-panel/# Line-by-line cost breakdown for selected option
-            └── price-nudge/    # Bonus: next discount-tier tip with 1-click apply
+├── frontend/
+│   └── src/app/
+│       ├── core/
+│       │   ├── models/         # TypeScript interfaces matching API contract
+│       │   └── services/       # CatalogueService (cached) & QuoteService + HTTP specs
+│       └── features/quote/
+│           ├── quote-page/     # Live RxJS orchestration, URL state, error mapping
+│           ├── quote-form/     # Reactive form + field-level error rendering
+│           ├── lead-time-cards/# Side-by-side Economy / Standard / Expedited cards
+│           ├── breakdown-panel/# Line-by-line cost breakdown for selected option
+│           └── price-nudge/    # Bonus: next discount-tier tip with 1-click apply
+│
+└── e2e/
+    ├── playwright.config.ts    # Auto-starts FastAPI + Angular for E2E runs
+    └── tests/quote-e2e.spec.ts # Full-stack browser E2E tests (Chromium/Chrome)
 ```
 
 ---
@@ -130,7 +147,7 @@ cnc-quote/
 ---
 
 ## What I Would Do With More Time
-- Add an **Angular HTTP `HttpTestingController` spec** and end-to-end **Playwright** test verifying live debouncing and out-of-order cancellation against a running FastAPI instance.
 - Add **multi-part order cart** support (configuring multiple line items sharing a single order or per-part setup logic).
 - Support **STEP / STL CAD file upload** to auto-extract bounding-box dimensions and true part volume vs. bounding-box waste.
 - Containerize with `Dockerfile`s and `docker-compose.yml` (including an nginx reverse proxy for `/api` in production mode).
+- Add a lightweight **catalogue reload / admin endpoint** or JSON config file loader if pricing rules move out of code.

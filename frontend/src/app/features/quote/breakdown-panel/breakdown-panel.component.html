@@ -1,0 +1,72 @@
+<section class="breakdown-panel" aria-label="Price breakdown" data-testid="breakdown-panel">
+  <div class="panel-header">
+    <h2 class="section-title">
+      Price Breakdown — {{ selectedResult.label }}
+    </h2>
+    <span class="delivery-tag">
+      Est. delivery {{ selectedResult.deliveryDate | date:'MMM d, y' }}
+    </span>
+  </div>
+
+  <dl class="breakdown-list">
+    <div class="breakdown-row">
+      <dt>Bounding-box volume</dt>
+      <dd>{{ selectedResult.breakdown.volumeCm3 | number:'1.2-2' }} cm³</dd>
+    </div>
+
+    <div class="breakdown-row">
+      <dt>Material cost / part</dt>
+      <dd>{{ selectedResult.breakdown.perPartMaterialCost | currency:'USD':'symbol':'1.2-2' }}</dd>
+    </div>
+
+    <div class="breakdown-row">
+      <dt>CNC machining / part</dt>
+      <dd>{{ selectedResult.breakdown.machiningCostPerPart | currency:'USD':'symbol':'1.2-2' }}</dd>
+    </div>
+
+    <div class="breakdown-row sub">
+      <dt>Raw per-part cost</dt>
+      <dd>{{ selectedResult.breakdown.rawPerPartCost | currency:'USD':'symbol':'1.2-2' }}</dd>
+    </div>
+
+    <div class="breakdown-row">
+      <dt>Parts ({{ quantity }} × {{ selectedResult.breakdown.rawPerPartCost | currency:'USD':'symbol':'1.2-2' }})</dt>
+      <dd>{{ selectedResult.breakdown.rawPartsCost | currency:'USD':'symbol':'1.2-2' }}</dd>
+    </div>
+
+    @if (selectedResult.breakdown.quantityDiscountPct > 0) {
+      <div class="breakdown-row discount">
+        <dt>Quantity discount ({{ selectedResult.breakdown.quantityDiscountPct }}%)</dt>
+        <dd>-{{ selectedResult.breakdown.discountAmount | currency:'USD':'symbol':'1.2-2' }}</dd>
+      </div>
+    } @else {
+      <div class="breakdown-row muted">
+        <dt>Quantity discount (0%)</dt>
+        <dd>$0.00</dd>
+      </div>
+    }
+
+    <div class="breakdown-row">
+      <dt>Setup fee (per order)</dt>
+      <dd>{{ selectedResult.breakdown.setupFee | currency:'USD':'symbol':'1.2-2' }}</dd>
+    </div>
+
+    <div class="breakdown-row sub">
+      <dt>Order subtotal</dt>
+      <dd>{{ selectedResult.breakdown.subtotal | currency:'USD':'symbol':'1.2-2' }}</dd>
+    </div>
+
+    <div class="breakdown-row">
+      <dt>Lead time ({{ selectedResult.label }} ×{{ selectedResult.breakdown.leadTimeMultiplier | number:'1.1-1' }})</dt>
+      <dd>{{ selectedResult.breakdown.total | currency:'USD':'symbol':'1.2-2' }}</dd>
+    </div>
+
+    <div class="breakdown-row total">
+      <dt>
+        Total
+        <span class="unit-note">({{ selectedResult.breakdown.unitPrice | currency:'USD':'symbol':'1.2-2' }} per part)</span>
+      </dt>
+      <dd data-testid="breakdown-total">{{ selectedResult.breakdown.total | currency:'USD':'symbol':'1.2-2' }}</dd>
+    </div>
+  </dl>
+</section>

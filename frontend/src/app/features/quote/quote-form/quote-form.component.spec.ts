@@ -1,0 +1,67 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { QuoteFormComponent } from './quote-form.component';
+
+describe('QuoteFormComponent', () => {
+  let fixture: ComponentFixture<QuoteFormComponent>;
+  let component: QuoteFormComponent;
+  let form: FormGroup;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [QuoteFormComponent],
+    }).compileComponents();
+
+    form = new FormGroup({
+      material: new FormControl('aluminium-6061', [Validators.required]),
+      dimensionsMm: new FormGroup({
+        length: new FormControl(50, [Validators.required, Validators.min(0.01)]),
+        width: new FormControl(40, [Validators.required, Validators.min(0.01)]),
+        height: new FormControl(20, [Validators.required, Validators.min(0.01)]),
+      }),
+      quantity: new FormControl(25, [Validators.required, Validators.min(1)]),
+    });
+
+    fixture = TestBed.createComponent(QuoteFormComponent);
+    component = fixture.componentInstance;
+    component.form = form;
+    component.materials = [
+      { code: 'aluminium-6061', label: 'Aluminium 6061', costPerCm3: 0.12 },
+    ];
+    component.maxSizeMm = { length: 400, width: 400, height: 150 };
+    fixture.detectChanges();
+  });
+
+  it('displays client-side validation error when length is <= 0 and touched', () => {
+    const lengthCtrl = form.get('dimensionsMm.length')!;
+    lengthCtrl.setValue(0);
+    lengthCtrl.markAsTouched();
+    fixture.detectChanges();
+
+    const errorEl = fixture.nativeElement.querySelector('[data-testid="error-length"]');
+    expect(errorEl).toBeTruthy();
+    expect(errorEl.textContent).toContain('Must be greater than 0.');
+  });
+
+  it('displays client-side required error when quantity is cleared', () => {
+    const qtyCtrl = form.get('quantity')!;
+    qtyCtrl.setValue(null);
+    qtyCtrl.markAsDirty();
+    fixture.detectChanges();
+
+    const errorEl = fixture.nativeElement.querySelector('[data-testid="error-quantity"]');
+    expect(errorEl).toBeTruthy();
+    expect(errorEl.textContent).toContain('This field is required.');
+  });
+
+  it('displays API error directly against the matching field', () => {
+    component.apiFieldErrors = {
+      'dimensionsMm.height': 'Exceeds maximum height of 150 mm.',
+    };
+    fixture.detectChanges();
+
+    const errorEl = fixture.nativeElement.querySelector('[data-testid="error-height"]');
+    expect(errorEl).toBeTruthy();
+    expect(errorEl.textContent).toContain('Exceeds maximum height of 150 mm.');
+  });
+});

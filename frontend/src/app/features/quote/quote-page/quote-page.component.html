@@ -1,0 +1,75 @@
+<main class="page-shell">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">CNC Machining</span>
+      <h1>Instant Part Quote</h1>
+      <p class="subtitle">
+        Configure your material, bounding-box dimensions, and quantity to compare lead times in real time.
+      </p>
+    </div>
+  </header>
+
+  @if (catalogueLoading()) {
+    <section class="status-card" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Loading material catalogue…</span>
+    </section>
+  } @else if (catalogueError()) {
+    <section class="error-card" role="alert">
+      <p>{{ catalogueError() }}</p>
+      <button type="button" class="retry-btn" (click)="loadCatalogue()">Retry</button>
+    </section>
+  } @else {
+    <div class="workspace-grid">
+      <div class="config-column">
+        <app-quote-form
+          [form]="form"
+          [materials]="materials()"
+          [maxSizeMm]="maxSizeMm()"
+          [apiFieldErrors]="apiFieldErrors()"
+        />
+      </div>
+
+      <div class="results-column">
+        @if (generalError(); as gErr) {
+          <section class="error-card" role="alert" data-testid="general-error">
+            <p>{{ gErr }}</p>
+            <button type="button" class="retry-btn" (click)="retryQuote()">Retry</button>
+          </section>
+        }
+
+        @if (quoteResponse(); as quote) {
+          @if (quote.priceBreakNudge; as nudge) {
+            <app-price-nudge
+              [nudge]="nudge"
+              (applyQuantity)="onApplyNudge($event)"
+            />
+          }
+
+          <app-lead-time-cards
+            [results]="quote.results"
+            [selectedOption]="selectedLeadTime()"
+            [isLoading]="isQuoting()"
+            (selectOption)="onSelectLeadTime($event)"
+          />
+
+          @if (selectedResult(); as active) {
+            <app-breakdown-panel
+              [selectedResult]="active"
+              [quantity]="currentQuantity()"
+            />
+          }
+        } @else if (isQuoting()) {
+          <section class="status-card" role="status" aria-live="polite" data-testid="quote-loading">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Calculating instant quote…</span>
+          </section>
+        } @else if (!generalError()) {
+          <section class="empty-card" data-testid="quote-empty">
+            <p>Fix the highlighted fields to see live pricing across lead times.</p>
+          </section>
+        }
+      </div>
+    </div>
+  }
+</main>

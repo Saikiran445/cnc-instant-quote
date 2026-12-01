@@ -1,0 +1,112 @@
+<form [formGroup]="form" class="quote-form" novalidate>
+  <div class="form-section">
+    <h2 class="section-title">Part Configuration</h2>
+
+    <!-- Material selector -->
+    <div class="field-group">
+      <label for="material">Material</label>
+      <select
+        id="material"
+        formControlName="material"
+        [class.invalid]="hasError('material')"
+        [attr.aria-invalid]="hasError('material')"
+      >
+        <option value="" disabled>Select a material...</option>
+        @for (mat of materials; track mat.code) {
+          <option [value]="mat.code">
+            {{ mat.label }} ({{ mat.costPerCm3 | currency:'USD':'symbol':'1.2-2' }}/cm³)
+          </option>
+        }
+      </select>
+      @if (getError('material'); as err) {
+        <p class="field-error" role="alert" data-testid="error-material">{{ err }}</p>
+      }
+    </div>
+
+    <!-- Dimensions (L × W × H) -->
+    <fieldset class="dimensions-fieldset" formGroupName="dimensionsMm">
+      <legend>
+        Bounding-box dimensions (mm)
+        @if (maxSizeMm) {
+          <span class="hint">
+            Max {{ maxSizeMm.length }} × {{ maxSizeMm.width }} × {{ maxSizeMm.height }} mm
+          </span>
+        }
+      </legend>
+
+      <div class="dimensions-grid">
+        <div class="field-group">
+          <label for="dim-length">Length (mm)</label>
+          <input
+            id="dim-length"
+            type="number"
+            inputmode="decimal"
+            step="any"
+            formControlName="length"
+            placeholder="e.g. 50"
+            [class.invalid]="hasError('dimensionsMm.length')"
+            [attr.aria-invalid]="hasError('dimensionsMm.length')"
+          />
+          @if (getError('dimensionsMm.length'); as err) {
+            <p class="field-error" role="alert" data-testid="error-length">{{ err }}</p>
+          }
+        </div>
+
+        <div class="field-group">
+          <label for="dim-width">Width (mm)</label>
+          <input
+            id="dim-width"
+            type="number"
+            inputmode="decimal"
+            step="any"
+            formControlName="width"
+            placeholder="e.g. 40"
+            [class.invalid]="hasError('dimensionsMm.width')"
+            [attr.aria-invalid]="hasError('dimensionsMm.width')"
+          />
+          @if (getError('dimensionsMm.width'); as err) {
+            <p class="field-error" role="alert" data-testid="error-width">{{ err }}</p>
+          }
+        </div>
+
+        <div class="field-group">
+          <label for="dim-height">Height (mm)</label>
+          <input
+            id="dim-height"
+            type="number"
+            inputmode="decimal"
+            step="any"
+            formControlName="height"
+            placeholder="e.g. 20"
+            [class.invalid]="hasError('dimensionsMm.height')"
+            [attr.aria-invalid]="hasError('dimensionsMm.height')"
+          />
+          @if (getError('dimensionsMm.height'); as err) {
+            <p class="field-error" role="alert" data-testid="error-height">{{ err }}</p>
+          }
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Quantity -->
+    <div class="field-group quantity-group">
+      <label for="quantity">
+        Quantity
+        <span class="hint">10% off at 10+ · 20% off at 100+</span>
+      </label>
+      <input
+        id="quantity"
+        type="number"
+        inputmode="numeric"
+        step="1"
+        formControlName="quantity"
+        placeholder="e.g. 25"
+        [class.invalid]="hasError('quantity')"
+        [attr.aria-invalid]="hasError('quantity')"
+      />
+      @if (getError('quantity'); as err) {
+        <p class="field-error" role="alert" data-testid="error-quantity">{{ err }}</p>
+      }
+    </div>
+  </div>
+</form>

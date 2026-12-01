@@ -1,0 +1,44 @@
+<section class="lead-time-section" aria-label="Lead time options">
+  <div class="section-header">
+    <h2 class="section-title">Select Lead Time</h2>
+    @if (isLoading) {
+      <span class="updating-pill" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        Updating prices…
+      </span>
+    }
+  </div>
+
+  <div class="cards-grid" [class.dimmed]="isLoading" role="radiogroup" aria-label="Shipping speed">
+    @for (item of results; track item.leadTime) {
+      <button
+        type="button"
+        class="lead-card"
+        [class.selected]="item.leadTime === selectedOption"
+        role="radio"
+        [attr.aria-checked]="item.leadTime === selectedOption"
+        [attr.data-testid]="'lead-card-' + item.leadTime"
+        (click)="onSelect(item.leadTime)"
+      >
+        <div class="card-top">
+          <span class="card-label">{{ item.label }}</span>
+          <span class="multiplier-badge">×{{ item.multiplier | number:'1.1-1' }}</span>
+        </div>
+
+        <div class="card-price">
+          {{ item.breakdown.total | currency:'USD':'symbol':'1.2-2' }}
+        </div>
+
+        <div class="card-unit">
+          {{ item.breakdown.unitPrice | currency:'USD':'symbol':'1.2-2' }} / part
+        </div>
+
+        <div class="card-delivery">
+          Est. delivery:
+          <strong>{{ item.deliveryDate | date:'MMM d, y' }}</strong>
+          <span class="days">({{ item.deliveryDays }} days)</span>
+        </div>
+      </button>
+    }
+  </div>
+</section>

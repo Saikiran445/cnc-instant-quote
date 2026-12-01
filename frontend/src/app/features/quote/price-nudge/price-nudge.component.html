@@ -1,0 +1,13 @@
+<aside class="nudge-banner" aria-label="Volume discount tip" data-testid="price-nudge">
+  <div class="nudge-copy">
+    <span class="nudge-badge">Tip</span>
+    <span>
+      Order <strong>{{ nudge.targetQuantity }}</strong> (+{{ nudge.additionalUnits }} more)
+      and pay <strong>{{ nudge.discountedPerPartCost | currency:'USD':'symbol':'1.2-2' }}</strong> per part
+      (save <strong>{{ nudge.nextDiscountPct }}%</strong>; {{ nudge.standardUnitPrice | currency:'USD':'symbol':'1.2-2' }}/part incl. setup).
+    </span>
+  </div>
+  <button type="button" class="apply-btn" (click)="onApply()" data-testid="apply-nudge-btn">
+    Apply {{ nudge.targetQuantity }}
+  </button>
+</aside>

@@ -24,7 +24,7 @@ import {
 
 import { CatalogueService } from '../../../core/services/catalogue.service';
 import { QuoteService } from '../../../core/services/quote.service';
-import { CatalogueResponse, Material, MaxSizeMm } from '../../../core/models/catalogue.model';
+import { CatalogueResponse, DiscountTier, Material, MaxSizeMm } from '../../../core/models/catalogue.model';
 import {
   ApiErrorResponse,
   LeadTimeResult,
@@ -42,6 +42,15 @@ function integerValidator(control: AbstractControl): ValidationErrors | null {
     return null;
   }
   return Number.isInteger(Number(val)) ? null : { notInteger: true };
+}
+
+function positiveNumberValidator(control: AbstractControl): ValidationErrors | null {
+  const val = control.value;
+  if (val === null || val === undefined || val === '') {
+    return null;
+  }
+  const num = Number(val);
+  return Number.isFinite(num) && num > 0 ? null : { notPositive: true };
 }
 
 @Component({
@@ -74,6 +83,8 @@ export class QuotePageComponent implements OnInit, OnDestroy {
   // State signals
   readonly materials = signal<Material[]>([]);
   readonly maxSizeMm = signal<MaxSizeMm | null>(null);
+  readonly discountTiers = signal<DiscountTier[]>([]);
+  private hasExplicitMaterialParam = false;
   readonly catalogueLoading = signal<boolean>(true);
   readonly catalogueError = signal<string | null>(null);
 
@@ -101,7 +112,9 @@ export class QuotePageComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     const params = this.route.snapshot.queryParams;
 
-    const initialMaterial = typeof params['material'] === 'string' && params['material']
+    this.hasExplicitMaterialParam =
+      typeof params['material'] === 'string' && params['material'].length > 0;
+    const initialMaterial = this.hasExplicitMaterialParam
       ? params['material']
       : 'aluminium-6061';
     const initialLength = this.parsePositiveParam(params['l'], 50);
@@ -116,9 +129,9 @@ export class QuotePageComponent implements OnInit, OnDestroy {
     this.form = this.fb.group({
       material: [initialMaterial, [Validators.required]],
       dimensionsMm: this.fb.group({
-        length: [initialLength, [Validators.required, Validators.min(0.01)]],
-        width: [initialWidth, [Validators.required, Validators.min(0.01)]],
-        height: [initialHeight, [Validators.required, Validators.min(0.01)]],
+        length: [initialLength, [Validators.required, positiveNumberValidator]],
+        width: [initialWidth, [Validators.required, positiveNumberValidator]],
+        height: [initialHeight, [Validators.required, positiveNumberValidator]],
       }),
       quantity: [initialQty, [Validators.required, Validators.min(1), integerValidator]],
     });
@@ -142,6 +155,14 @@ export class QuotePageComponent implements OnInit, OnDestroy {
         next: (catalogue: CatalogueResponse) => {
           this.materials.set(catalogue.materials);
           this.maxSizeMm.set(catalogue.maxSizeMm);
+          this.discountTiers.set(catalogue.discountTiers);
+          if (
+            !this.hasExplicitMaterialParam &&
+            catalogue.materials.length > 0 &&
+            !catalogue.materials.some((m) => m.code === this.form.get('material')?.value)
+          ) {
+            this.form.get('material')?.setValue(catalogue.materials[0].code);
+          }
           const validOptions = new Set(catalogue.leadTimes.map((lt) => lt.option));
           if (!validOptions.has(this.selectedLeadTime())) {
             this.selectedLeadTime.set(

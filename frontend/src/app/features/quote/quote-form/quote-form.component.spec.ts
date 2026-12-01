@@ -29,7 +29,27 @@ describe('QuoteFormComponent', () => {
       { code: 'aluminium-6061', label: 'Aluminium 6061', costPerCm3: 0.12 },
     ];
     component.maxSizeMm = { length: 400, width: 400, height: 150 };
+    component.discountTiers = [
+      { minQuantity: 1, discountPct: 0 },
+      { minQuantity: 10, discountPct: 10 },
+      { minQuantity: 100, discountPct: 20 },
+    ];
     fixture.detectChanges();
+  });
+
+  it('formats dynamic discount hint from catalogue discount tiers', () => {
+    expect(component.discountHint).toBe('10% off at 10+ · 20% off at 100+');
+  });
+
+  it('displays validation error when dimension has notPositive error', () => {
+    const lengthCtrl = form.get('dimensionsMm.length')!;
+    lengthCtrl.setErrors({ notPositive: true });
+    lengthCtrl.markAsTouched();
+    fixture.detectChanges();
+
+    const errorEl = fixture.nativeElement.querySelector('[data-testid="error-length"]');
+    expect(errorEl).toBeTruthy();
+    expect(errorEl.textContent).toContain('Must be greater than 0.');
   });
 
   it('displays client-side validation error when length is <= 0 and touched', () => {

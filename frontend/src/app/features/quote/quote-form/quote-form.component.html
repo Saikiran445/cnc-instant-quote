@@ -92,7 +92,9 @@
     <div class="field-group quantity-group">
       <label for="quantity">
         Quantity
-        <span class="hint">10% off at 10+ · 20% off at 100+</span>
+        @if (discountHint) {
+          <span class="hint">{{ discountHint }}</span>
+        }
       </label>
       <input
         id="quantity"

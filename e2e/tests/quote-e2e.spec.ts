@@ -145,4 +145,41 @@ test.describe('CNC Instant-Quote End-to-End', () => {
     );
     expect(hasOverflow).toBe(false);
   });
+
+  test('handles unknown material from URL and multiple simultaneous API 422 errors', async ({ page }) => {
+    await page.goto('/?material=titanium&l=50&w=40&h=20&qty=25');
+    await expect(page.getByTestId('error-material')).toContainText("Unknown material 'titanium'");
+    await expect(page.getByTestId('quote-empty')).toBeVisible();
+
+    await page.locator('#material').selectOption('aluminium-6061');
+    await page.locator('#dim-length').fill('500');
+    await page.locator('#dim-width').fill('500');
+    await page.locator('#dim-height').fill('200');
+
+    await expect(page.getByTestId('error-length')).toContainText('Exceeds maximum length of 400 mm.');
+    await expect(page.getByTestId('error-width')).toContainText('Exceeds maximum width of 400 mm.');
+    await expect(page.getByTestId('error-height')).toContainText('Exceeds maximum height of 150 mm.');
+  });
+
+  test('validates zero, negative, empty, and fractional inputs cleanly in the browser', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('breakdown-total')).toHaveText('$338.00');
+
+    await page.locator('#dim-length').fill('0');
+    await expect(page.getByTestId('error-length')).toContainText('Must be greater than 0.');
+    await expect(page.getByTestId('quote-empty')).toBeVisible();
+
+    await page.locator('#dim-length').fill('-5');
+    await expect(page.getByTestId('error-length')).toContainText('Must be greater than 0.');
+
+    await page.locator('#dim-length').fill('');
+    await expect(page.getByTestId('error-length')).toContainText('This field is required.');
+
+    await page.locator('#dim-length').fill('50');
+    await page.locator('#quantity').fill('2.5');
+    await expect(page.getByTestId('error-quantity')).toContainText('Must be a whole number.');
+
+    await page.locator('#quantity').fill('25');
+    await expect(page.getByTestId('breakdown-total')).toHaveText('$338.00');
+  });
 });

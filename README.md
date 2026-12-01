@@ -38,7 +38,7 @@ pytest --cov=app --cov-report=term-missing
 cd frontend
 npm install
 
-# Run the dev server on http://localhost:4200
+# Run the dev server on http://localhost:4200 (proxies /api -> http://127.0.0.1:8000)
 npm start
 ```
 

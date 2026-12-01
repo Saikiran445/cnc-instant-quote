@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Material, MaxSizeMm } from '../../../core/models/catalogue.model';
+import { DiscountTier, Material, MaxSizeMm } from '../../../core/models/catalogue.model';
 
 @Component({
   selector: 'app-quote-form',
@@ -14,7 +14,15 @@ export class QuoteFormComponent {
   @Input({ required: true }) form!: FormGroup;
   @Input() materials: Material[] = [];
   @Input() maxSizeMm: MaxSizeMm | null = null;
+  @Input() discountTiers: DiscountTier[] = [];
   @Input() apiFieldErrors: Record<string, string> = {};
+
+  get discountHint(): string {
+    return this.discountTiers
+      .filter((t) => t.discountPct > 0)
+      .map((t) => `${t.discountPct}% off at ${t.minQuantity}+`)
+      .join(' · ');
+  }
 
   get dimensionsGroup(): FormGroup {
     return this.form.get('dimensionsMm') as FormGroup;
@@ -33,6 +41,9 @@ export class QuoteFormComponent {
 
     if (control.errors['required']) {
       return 'This field is required.';
+    }
+    if (control.errors['notPositive']) {
+      return 'Must be greater than 0.';
     }
     if (control.errors['min']) {
       const minVal = control.errors['min'].min;

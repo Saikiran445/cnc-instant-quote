@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.exceptions import validation_exception_handler
 from app.routers.quote import router
 
-logger = logging.getLogger("cnc_quote")
+logger = logging.getLogger("uvicorn.error")
 
 default_origins = "http://localhost:4200,http://127.0.0.1:4200"
 allowed_origins = [

@@ -64,4 +64,16 @@ describe('QuoteFormComponent', () => {
     expect(errorEl).toBeTruthy();
     expect(errorEl.textContent).toContain('Exceeds maximum height of 150 mm.');
   });
+
+  it('displays min-1 and whole-number validation messages for quantity', () => {
+    const qtyCtrl = form.get('quantity')!;
+    qtyCtrl.setValue(0);
+    qtyCtrl.markAsTouched();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="error-quantity"]').textContent).toContain('Must be at least 1.');
+
+    qtyCtrl.setErrors({ notInteger: true });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="error-quantity"]').textContent).toContain('Must be a whole number.');
+  });
 });

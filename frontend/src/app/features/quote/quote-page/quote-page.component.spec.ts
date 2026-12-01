@@ -300,4 +300,70 @@ describe('QuotePageComponent', () => {
     expect(restoredComponent.form.get('quantity')?.value).toBe(12);
     expect(restoredComponent.selectedLeadTime()).toBe('economy');
   }));
+
+  it('clears stale quote results when form becomes invalid', fakeAsync(() => {
+    fixture.detectChanges();
+    tick(350);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="lead-card-standard"]')).toBeTruthy();
+
+    component.form.get('quantity')?.setValue(0);
+    tick(350);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-testid="lead-card-standard"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="quote-empty"]')).toBeTruthy();
+  }));
+
+  it('shows general error banner and retries on network/500 failure', fakeAsync(() => {
+    let attempts = 0;
+    quoteServiceSpy.getQuote.and.callFake(() => {
+      attempts++;
+      if (attempts === 1) {
+        const s = new Subject<QuoteResponse>();
+        s.error(new HttpErrorResponse({ status: 500, statusText: 'Server Error' }));
+        return s.asObservable();
+      }
+      return of(makeQuoteResponse(338));
+    });
+
+    fixture.detectChanges();
+    tick(350);
+    fixture.detectChanges();
+
+    const errBanner = fixture.nativeElement.querySelector('[data-testid="general-error"]');
+    expect(errBanner).toBeTruthy();
+
+    const retryBtn = errBanner.querySelector('button') as HTMLButtonElement;
+    retryBtn.click();
+    tick();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-testid="general-error"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="lead-card-standard"]')).toBeTruthy();
+  }));
+
+  it('shows error state and retries when catalogue fails to load', fakeAsync(() => {
+    let calls = 0;
+    catalogueServiceSpy.getCatalogue.and.callFake(() => {
+      calls++;
+      if (calls === 1) {
+        const s = new Subject<CatalogueResponse>();
+        s.error(new HttpErrorResponse({ status: 0 }));
+        return s.asObservable();
+      }
+      return of(MOCK_CATALOGUE);
+    });
+
+    fixture.detectChanges();
+    expect(component.catalogueError()).toBeTruthy();
+
+    const retryBtn = fixture.nativeElement.querySelector('.retry-btn') as HTMLButtonElement;
+    retryBtn.click();
+    tick(350);
+    fixture.detectChanges();
+
+    expect(component.catalogueError()).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="lead-card-standard"]')).toBeTruthy();
+  }));
 });

@@ -7,11 +7,13 @@ venv/
 .coverage
 uv.lock
 
-# Node / Angular
+# Node / Angular / E2E
 node_modules/
 dist/
 .angular/
 coverage/
+playwright-report/
+test-results/
 
 # Environment / secrets
 .env

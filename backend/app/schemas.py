@@ -21,7 +21,16 @@ class QuoteRequest(BaseModel):
     quantity: int = Field(..., ge=1, description="Number of parts (>= 1)")
     dimensions_mm: DimensionsMm = Field(..., alias="dimensionsMm")
 
-    model_config = {"populate_by_name": True}
+    model_config = {
+        "populate_by_name": True,
+        "json_schema_extra": {
+            "example": {
+                "material": "aluminium-6061",
+                "quantity": 25,
+                "dimensionsMm": {"length": 50, "width": 40, "height": 20},
+            }
+        },
+    }
 
     @field_validator("quantity", mode="before")
     @classmethod

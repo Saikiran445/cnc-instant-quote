@@ -8,6 +8,7 @@ from datetime import date
 from app.catalogue import MATERIALS
 from app.pricing import (
     price_part,
+    get_quantity_discount,
     validate_dimensions,
     compute_price_break_nudge,
 )
@@ -153,6 +154,9 @@ class TestQuantityDiscounts:
         # raw/part=8.12 -> disc=6.496, parts=649.60, subtotal=699.60, std ×1.0 = 699.60
         assert r.breakdown.quantity_discount_pct == 20
         assert r.breakdown.total == 699.60
+
+    def test_below_minimum_quantity_returns_zero_discount(self):
+        assert get_quantity_discount(0) == 0
 
 
 # ---------------------------------------------------------------------------

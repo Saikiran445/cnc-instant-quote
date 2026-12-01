@@ -158,3 +158,17 @@ class TestQuoteValidationErrors:
         payload = {**VALID_PAYLOAD, "dimensionsMm": {"length": 500, "width": 500, "height": 200}}
         data = client.post("/api/quote", json=payload).json()
         assert len(data["errors"]) == 3
+
+    def test_bool_quantity_returns_422_with_field_error(self):
+        resp = client.post("/api/quote", json={**VALID_PAYLOAD, "quantity": True})
+        assert resp.status_code == 422
+        fields = [e["field"] for e in resp.json()["errors"]]
+        assert "quantity" in fields
+
+
+class TestHealthAndHeaders:
+    def test_health_endpoint(self):
+        resp = client.get("/health")
+        assert resp.status_code == 200
+        assert resp.json() == {"status": "ok"}
+        assert "x-process-time-ms" in resp.headers
